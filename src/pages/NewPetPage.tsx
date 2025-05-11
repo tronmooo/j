@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,10 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import PetIcon from "@/components/PetIcon";
+import { CalendarIcon, PawPrint } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const NewPetPage = () => {
   const navigate = useNavigate();
@@ -20,9 +23,16 @@ const NewPetPage = () => {
   const [name, setName] = useState("");
   const [type, setType] = useState<PetType>("dog");
   const [breed, setBreed] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>(undefined);
+  const [microchipNumber, setMicrochipNumber] = useState("");
+  const [insuranceProvider, setInsuranceProvider] = useState("");
+  const [insurancePolicyNumber, setInsurancePolicyNumber] = useState("");
+  const [notes, setNotes] = useState("");
+  const [dietNotes, setDietNotes] = useState("");
+  const [behaviorNotes, setBehaviorNotes] = useState("");
+  const [careInstructions, setCareInstructions] = useState("");
   const [age, setAge] = useState<number | undefined>(undefined);
   const [weight, setWeight] = useState<number | undefined>(undefined);
-  const [notes, setNotes] = useState("");
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,9 +50,15 @@ const NewPetPage = () => {
       name,
       type,
       breed: breed || undefined,
-      age,
+      dateOfBirth,
+      microchipNumber: microchipNumber || undefined,
+      insuranceProvider: insuranceProvider || undefined,
+      insurancePolicyNumber: insurancePolicyNumber || undefined,
+      notes: notes || undefined,
+      dietNotes: dietNotes || undefined,
+      behaviorNotes: behaviorNotes || undefined,
+      careInstructions: careInstructions || undefined,
       weight,
-      notes: notes || undefined
     });
     
     toast({
@@ -111,6 +127,106 @@ const NewPetPage = () => {
               />
             </div>
             
+            <div className="space-y-2">
+              <Label htmlFor="dateOfBirth">Date of Birth (Optional)</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className="w-[240px] pl-3 text-left font-normal"
+                  >
+                    {dateOfBirth ? (
+                      format(dateOfBirth, "PPP")
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
+                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={dateOfBirth}
+                    onSelect={(date) => setDateOfBirth(date)}
+                    disabled={(date) =>
+                      date > new Date() || date < new Date("1900-01-01")
+                    }
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="microchipNumber">Microchip Number (Optional)</Label>
+              <Input 
+                id="microchipNumber" 
+                placeholder="Enter microchip number"
+                value={microchipNumber}
+                onChange={(e) => setMicrochipNumber(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="insuranceProvider">Insurance Provider (Optional)</Label>
+              <Input 
+                id="insuranceProvider" 
+                placeholder="Enter insurance provider name"
+                value={insuranceProvider}
+                onChange={(e) => setInsuranceProvider(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="insurancePolicyNumber">Insurance Policy Number (Optional)</Label>
+              <Input 
+                id="insurancePolicyNumber" 
+                placeholder="Enter policy number"
+                value={insurancePolicyNumber}
+                onChange={(e) => setInsurancePolicyNumber(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="notes">General Notes (Optional)</Label>
+              <Textarea 
+                id="notes" 
+                placeholder="Any general notes about your pet"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="dietNotes">Diet Notes (Optional)</Label>
+              <Textarea 
+                id="dietNotes" 
+                placeholder="Specific notes about diet or feeding"
+                value={dietNotes}
+                onChange={(e) => setDietNotes(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="behaviorNotes">Behavior Notes (Optional)</Label>
+              <Textarea 
+                id="behaviorNotes" 
+                placeholder="Notes about behavior, triggers, training, etc."
+                value={behaviorNotes}
+                onChange={(e) => setBehaviorNotes(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="careInstructions">Care Instructions (Optional)</Label>
+              <Textarea 
+                id="careInstructions" 
+                placeholder="Specific care instructions (e.g., grooming, exercise)"
+                value={careInstructions}
+                onChange={(e) => setCareInstructions(e.target.value)}
+              />
+            </div>
+            
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="age">Age in Years (Optional)</Label>
@@ -137,16 +253,6 @@ const NewPetPage = () => {
                   step="0.1"
                 />
               </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="notes">Notes (Optional)</Label>
-              <Textarea 
-                id="notes" 
-                placeholder="Add any additional notes about your pet here..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
             </div>
           </CardContent>
           <CardFooter className="flex justify-end gap-2">

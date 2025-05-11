@@ -1,4 +1,3 @@
-
 export type PetType = "dog" | "cat" | "bird" | "fish" | "rabbit" | "other";
 
 export interface Pet {
@@ -6,12 +5,10 @@ export interface Pet {
   name: string;
   type: PetType;
   breed?: string;
-  age?: number;
+  dateOfBirth?: Date;
   weight?: number;
   imageUrl?: string;
-  notes?: string;
-  lastVetVisit?: Date;
-  nextVetVisit?: Date;
+  microchipNumber?: string;
   gender?: "male" | "female" | "unknown";
   allergies?: string[];
   dietaryRestrictions?: string[];
@@ -19,6 +16,14 @@ export interface Pet {
   vaccinations?: Vaccination[];
   medicalHistory?: MedicalRecord[];
   documents?: PetDocument[];
+  insuranceProvider?: string;
+  insurancePolicyNumber?: string;
+  notes?: string;
+  dietNotes?: string;
+  behaviorNotes?: string;
+  careInstructions?: string;
+  lastVetVisit?: Date;
+  nextVetVisit?: Date;
 }
 
 export type ReminderType = 
@@ -55,8 +60,10 @@ export interface Medication {
   name: string;
   dosage: string;
   frequency: string;
+  administrationInstructions?: string;
   startDate: Date;
   endDate?: Date;
+  refillStatus?: 'needed' | 'requested' | 'filled' | 'not_applicable';
   notes?: string;
 }
 
@@ -130,4 +137,37 @@ export interface PetDocument {
   imageUrl: string;
   notes?: string;
   tags?: string[];
+}
+
+export interface Provider {
+  id: string;
+  name: string;
+  type: 'vet' | 'groomer' | 'boarding' | 'other';
+  address?: string;
+  phone?: string;
+  website?: string;
+}
+
+export type AppointmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'no-show';
+
+export interface Appointment {
+  id: string;
+  petId: string; 
+  providerId: string; 
+  dateTime: Date;
+  type: string; 
+  status: AppointmentStatus;
+  notes?: string; 
+  clinicNotes?: string; 
+  reminderSent?: boolean; 
+}
+
+export interface BehaviorLog {
+  id: string;
+  petId: string; 
+  dateTime: Date;
+  behavior: string; 
+  trigger?: string; 
+  context?: string; 
+  intensity?: 1 | 2 | 3 | 4 | 5; 
 }

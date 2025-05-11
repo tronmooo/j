@@ -1,8 +1,18 @@
-
+import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Calendar, PawPrint, Bell, Plus, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { Home, Calendar, Bell, PawPrint, ClipboardList, Utensils, Users, LifeBuoy, User } from "lucide-react";
+
+const bottomNavItems = [
+  { path: "/", label: "Home", icon: <Home /> },
+  { path: "/calendar", label: "Calendar", icon: <Calendar /> },
+  { path: "/reminders", label: "Reminders", icon: <Bell /> },
+  { path: "/pets", label: "Pets", icon: <PawPrint /> },
+  { path: "/behavior", label: "Behavior", icon: <ClipboardList /> },
+  { path: "/nutrition", label: "Nutrition", icon: <Utensils /> },
+  { path: "/community", label: "Community", icon: <Users /> },
+  { path: "/emergency", label: "Emergency", icon: <LifeBuoy /> },
+  { path: "/profile", label: "Profile", icon: <User /> },
+];
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,92 +20,49 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
-  const navigate = useNavigate();
-  
-  const isActive = (path: string) => {
-    return location.pathname === path;
-  };
-  
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="bg-background border-b p-4 sticky top-0 z-10">
-        <div className="container flex justify-between items-center">
-          <Link to="/" className="flex items-center space-x-2">
-            <PawPrint className="h-6 w-6 text-primary" />
-            <h1 className="text-xl font-bold">Happy Tail Reminders</h1>
+    <div className="flex flex-col min-h-screen bg-[#f7f8fa]">
+      <main style={{ flex: 1, width: "100%", maxWidth: 480, margin: "0 auto", paddingBottom: 72 }}>{children}</main>
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-20"
+        style={{
+          background: "#fff",
+          borderTop: "1px solid #eee",
+          display: "flex",
+          overflowX: "auto",
+          justifyContent: "flex-start",
+          alignItems: "center",
+          height: 60,
+          boxShadow: "0 -2px 16px #0001",
+          maxWidth: 480,
+          margin: "0 auto",
+          padding: "0 4px",
+        }}
+      >
+        {bottomNavItems.map((item) => (
+          <Link
+            key={item.path}
+            to={item.path}
+            style={{
+              flex: "0 0 70px",
+              textAlign: "center",
+              color: location.pathname === item.path ? "#4f8cff" : "#888",
+              textDecoration: "none",
+              fontWeight: location.pathname === item.path ? 700 : 500,
+              fontSize: 13,
+              padding: "4px 0 0 0",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+            }}
+            aria-current={location.pathname === item.path ? "page" : undefined}
+          >
+            <span style={{ fontSize: 22 }}>{item.icon}</span>
+            <span>{item.label}</span>
           </Link>
-          <nav className="hidden md:flex space-x-4">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className={isActive("/community") ? "bg-muted" : ""}
-              onClick={() => navigate("/community")}
-            >
-              <Users className="h-4 w-4 mr-2" />
-              Community
-            </Button>
-          </nav>
-        </div>
-      </header>
-      
-      <main className="flex-1 container py-4">
-        {children}
-      </main>
-      
-      <footer className="sticky bottom-0 border-t bg-background">
-        <div className="container py-2">
-          <nav className="flex justify-between items-center">
-            <Button
-              variant={isActive("/") ? "default" : "ghost"}
-              size="sm"
-              className="flex flex-col items-center rounded-full h-16 w-16"
-              onClick={() => navigate("/")}
-            >
-              <Home className="h-5 w-5 mb-1" />
-              <span className="text-xs">Home</span>
-            </Button>
-            
-            <Button
-              variant={isActive("/calendar") ? "default" : "ghost"}
-              size="sm"
-              className="flex flex-col items-center rounded-full h-16 w-16"
-              onClick={() => navigate("/calendar")}
-            >
-              <Calendar className="h-5 w-5 mb-1" />
-              <span className="text-xs">Calendar</span>
-            </Button>
-            
-            <Button
-              variant="default"
-              size="icon"
-              className="rounded-full h-14 w-14 shadow-lg -mt-5 animate-bounce-slight bg-pet-teal hover:bg-pet-teal/90"
-              onClick={() => navigate("/reminders/new")}
-            >
-              <Plus className="h-6 w-6" />
-            </Button>
-            
-            <Button
-              variant={isActive("/reminders") ? "default" : "ghost"}
-              size="sm"
-              className="flex flex-col items-center rounded-full h-16 w-16"
-              onClick={() => navigate("/reminders")}
-            >
-              <Bell className="h-5 w-5 mb-1" />
-              <span className="text-xs">Reminders</span>
-            </Button>
-            
-            <Button
-              variant={isActive("/pets") ? "default" : "ghost"}
-              size="sm"
-              className="flex flex-col items-center rounded-full h-16 w-16"
-              onClick={() => navigate("/pets")}
-            >
-              <PawPrint className="h-5 w-5 mb-1" />
-              <span className="text-xs">Pets</span>
-            </Button>
-          </nav>
-        </div>
-      </footer>
+        ))}
+      </nav>
     </div>
   );
 };

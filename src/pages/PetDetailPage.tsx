@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { usePet } from "@/contexts/PetContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Calendar, Edit, Trash2, Clock, Download, List, FileText, Plus } from "lucide-react";
+import { ArrowLeft, Calendar, Edit, Trash2, Clock, Download, List, FileText, Plus, Stethoscope, Pill, PlusCircle } from "lucide-react";
 import PetIcon from "@/components/PetIcon";
 import ReminderCard from "@/components/ReminderCard";
 import { toast } from "@/hooks/use-toast";
@@ -37,7 +37,7 @@ const PetDetailPage = () => {
     addPetDocument, 
     deletePetDocument 
   } = usePet();
-  
+
   const pet = getPet(id || "");
   const [showDocumentUpload, setShowDocumentUpload] = useState(false);
   
@@ -153,7 +153,43 @@ const PetDetailPage = () => {
   };
   
   const timelineItems = getTimelineItems();
-  
+
+  const getPetAge = (dob?: Date): string => {
+    if (!dob) return "Unknown";
+    const today = new Date();
+    const birthDate = new Date(dob);
+    let ageYears = today.getFullYear() - birthDate.getFullYear();
+    let ageMonths = today.getMonth() - birthDate.getMonth();
+    if (ageMonths < 0 || (ageMonths === 0 && today.getDate() < birthDate.getDate())) {
+      ageYears--;
+      ageMonths = (12 + ageMonths);
+    }
+    if (ageYears > 0) {
+      return `${ageYears} year${ageYears !== 1 ? 's' : ''}${ageMonths > 0 ? `, ${ageMonths} month${ageMonths !== 1 ? 's' : ''}` : ''}`;
+    } else if (ageMonths > 0) {
+      return `${ageMonths} month${ageMonths !== 1 ? 's' : ''} old`;
+    } else {
+      // Calculate days if less than a month old
+      const diffTime = Math.abs(today.getTime() - birthDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return `${diffDays} day${diffDays !== 1 ? 's' : ''} old`;
+    }
+  };
+
+  const formatDate = (date?: Date): string => {
+    return date ? format(new Date(date), 'PPP') : 'N/A'; // e.g., Jun 20th, 2023
+  };
+
+  const formatRefillStatus = (status?: string): string => {
+    switch (status) {
+      case 'needed': return 'Needs Refill';
+      case 'requested': return 'Refill Requested';
+      case 'filled': return 'Refill Filled';
+      case 'not_applicable': return 'Not Applicable';
+      default: return 'Unknown';
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -225,10 +261,10 @@ const PetDetailPage = () => {
                     </div>
                   )}
                   
-                  {pet.age !== undefined && (
+                  {pet.dateOfBirth && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Age:</span>
-                      <span className="font-medium">{pet.age} {pet.age === 1 ? 'year' : 'years'}</span>
+                      <span className="text-muted-foreground">Date of Birth:</span>
+                      <span className="font-medium">{formatDate(pet.dateOfBirth)} ({getPetAge(pet.dateOfBirth)})</span>
                     </div>
                   )}
                   
@@ -239,27 +275,55 @@ const PetDetailPage = () => {
                     </div>
                   )}
                   
-                  {pet.lastVetVisit && (
+                  {pet.microchipNumber && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Last Vet Visit:</span>
-                      <span className="font-medium">{format(new Date(pet.lastVetVisit), 'MMM d, yyyy')}</span>
+                      <span className="text-muted-foreground">Microchip:</span>
+                      <span className="font-medium">{pet.microchipNumber}</span>
                     </div>
                   )}
                   
-                  {pet.nextVetVisit && (
+                  {pet.insuranceProvider && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Next Vet Visit:</span>
-                      <span className="font-medium">{format(new Date(pet.nextVetVisit), 'MMM d, yyyy')}</span>
+                      <span className="text-muted-foreground">Insurance Provider:</span>
+                      <span className="font-medium">{pet.insuranceProvider}</span>
+                    </div>
+                  )}
+                  
+                  {pet.insurancePolicyNumber && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Insurance Policy Number:</span>
+                      <span className="font-medium">{pet.insurancePolicyNumber}</span>
+                    </div>
+                  )}
+                  
+                  {pet.notes && (
+                    <div className="border-t pt-3 mt-3">
+                      <span className="text-muted-foreground block mb-1">Notes:</span>
+                      <p>{pet.notes}</p>
+                    </div>
+                  )}
+                  
+                  {pet.dietNotes && (
+                    <div className="border-t pt-3 mt-3">
+                      <span className="text-muted-foreground block mb-1">Diet Notes:</span>
+                      <p>{pet.dietNotes}</p>
+                    </div>
+                  )}
+                  
+                  {pet.behaviorNotes && (
+                    <div className="border-t pt-3 mt-3">
+                      <span className="text-muted-foreground block mb-1">Behavior Notes:</span>
+                      <p>{pet.behaviorNotes}</p>
+                    </div>
+                  )}
+                  
+                  {pet.careInstructions && (
+                    <div className="border-t pt-3 mt-3">
+                      <span className="text-muted-foreground block mb-1">Care Instructions:</span>
+                      <p>{pet.careInstructions}</p>
                     </div>
                   )}
                 </div>
-                
-                {pet.notes && (
-                  <div className="border-t pt-3 mt-3">
-                    <span className="text-muted-foreground block mb-1">Notes:</span>
-                    <p>{pet.notes}</p>
-                  </div>
-                )}
                 
                 <Button 
                   onClick={() => navigate("/reminders/new")}
@@ -497,6 +561,55 @@ const PetDetailPage = () => {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+        
+        <TabsContent value="medical" className="space-y-6">
+          <h3 className="text-lg font-semibold mb-2 flex items-center"><Stethoscope className="mr-2 h-5 w-5" /> Medical History</h3>
+          <div className="space-y-1 text-sm mb-4">
+            <p><span className="font-semibold">Last Vet Visit:</span> {formatDate(pet.lastVetVisit)}</p>
+            <p><span className="font-semibold">Next Vet Visit:</span> {formatDate(pet.nextVetVisit)}</p>
+          </div>
+          {/* Display Medical History Records - Assuming simple list for now */}
+          {pet.medicalHistory && pet.medicalHistory.length > 0 ? (
+            <ul className="list-disc pl-5 space-y-1 text-sm">
+              {pet.medicalHistory.map((record, index) => (
+                <li key={index}>
+                  {formatDate(record.date)}: {record.description} 
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No medical history recorded.</p>
+          )}
+          {/* TODO: Add button to add new medical record */}
+        </TabsContent>
+        
+        <TabsContent value="medications" className="space-y-6">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-lg font-semibold flex items-center"><Pill className="mr-2 h-5 w-5" /> Medications</h3>
+            <Button size="sm" variant="outline">
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Medication
+            </Button>
+          </div>
+          {pet.medications && pet.medications.length > 0 ? (
+            <ul className="space-y-2">
+              {pet.medications.map((med) => (
+                <li key={med.id} className="border p-3 rounded-md text-sm">
+                  <p><span className="font-semibold">Name:</span> {med.name}</p>
+                  <p><span className="font-semibold">Dosage:</span> {med.dosage}</p>
+                  <p><span className="font-semibold">Frequency:</span> {med.frequency}</p>
+                  {med.administrationInstructions && <p><span className="font-semibold">Instructions:</span> {med.administrationInstructions}</p>}
+                  <p><span className="font-semibold">Start Date:</span> {formatDate(med.startDate)}</p>
+                  {med.endDate && <p><span className="font-semibold">End Date:</span> {formatDate(med.endDate)}</p>}
+                  {med.refillStatus && <p><span className="font-semibold">Refill Status:</span> {formatRefillStatus(med.refillStatus)}</p>}
+                  {med.notes && <p><span className="font-semibold">Notes:</span> {med.notes}</p>}
+                  {/* TODO: Add edit/delete buttons */}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No medications recorded.</p>
+          )}
         </TabsContent>
       </Tabs>
     </div>

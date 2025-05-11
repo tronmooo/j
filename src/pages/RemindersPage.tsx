@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { usePet } from "@/contexts/PetContext";
 import { Bell, Plus } from "lucide-react";
@@ -20,7 +19,7 @@ const RemindersPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Reminders</h1>
+        <h1 className="text-2xl font-bold">All Reminders</h1>
         <Button onClick={() => navigate("/reminders/new")} className="bg-pet-teal hover:bg-pet-teal/90">
           <Plus className="mr-2 h-4 w-4" /> Add Reminder
         </Button>

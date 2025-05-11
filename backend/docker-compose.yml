@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: happytail
+      POSTGRES_PASSWORD: happytailpass
+      POSTGRES_DB: happytaildb
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - .:/app
+    environment:
+      - DATABASE_URL=postgresql://happytail:happytailpass@db:5432/happytaildb
+      - SECRET_KEY=super_secret_key_change_me
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
