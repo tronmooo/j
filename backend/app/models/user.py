@@ -16,3 +16,4 @@ class User(Base):
     pets = relationship("Pet", back_populates="owner")
     posts = relationship("ForumPost", back_populates="author")
     comments = relationship("ForumComment", back_populates="author")
+    lost_pets = relationship("LostPet", back_populates="owner", cascade="all, delete-orphan")

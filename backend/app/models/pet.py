@@ -24,3 +24,4 @@ class Pet(Base):
     owner = relationship("User", back_populates="pets")
     meals = relationship("Meal", back_populates="pet", cascade="all, delete-orphan")
     appointments = relationship("Appointment", back_populates="pet", cascade="all, delete-orphan")
+    lost_pet_reports = relationship("LostPet", back_populates="pet", cascade="all, delete-orphan")

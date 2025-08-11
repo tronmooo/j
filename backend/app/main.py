@@ -5,10 +5,10 @@ from fastapi.staticfiles import StaticFiles
 # Import database components
 from app.database.session import engine, Base
 # Import all models to ensure they are registered with Base for table creation
-from app.models import user, pet, nutrition, appointment, forum
+from app.models import user, pet, nutrition, appointment, forum, lost_pet
 
 # Import API routers
-from app.routes import auth, pets, nutrition as nutrition_routes, appointments as appointment_routes, forum as forum_routes
+from app.routes import auth, pets, nutrition as nutrition_routes, appointments as appointment_routes, forum as forum_routes, lost_pets
 from app.routes import service_providers, maps, products, profile
 
 # Create database tables
@@ -53,6 +53,7 @@ app.include_router(service_providers.router, prefix=f"{api_prefix}/service-provi
 app.include_router(maps.router, prefix=f"{api_prefix}/maps", tags=["Maps / Vets"])
 app.include_router(products.router, prefix=f"{api_prefix}/products", tags=["Products / Food"])
 app.include_router(profile.router, prefix=f"{api_prefix}/profile", tags=["Profile/User"])
+app.include_router(lost_pets.router, prefix=f"{api_prefix}/lost-pets", tags=["Lost Pets"])
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
